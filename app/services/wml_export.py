@@ -39,11 +39,15 @@ def crm_in_date(order_type: str, in_date: str, out_date: str | None) -> str:
     The owner pays a custom by whole days (Notion): done the same or the next day = $2, in 2 days = $1,
     because an order can arrive in the evening. The CRM pays same day = $2, next day = $1. Sending a
     custom's `in` one day later (never after `out`) makes the CRM pay the owner's amounts.
+    3+ days pay $0 either way, so those keep the real `in` (owner 2026-12-01): a shift would only move
+    an order made on the last day of a month into the next month in the CRM.
     """
     if order_type != "custom" or not out_date or out_date < CUSTOM_IN_SHIFT_FROM:
         return in_date
-    shifted = (date.fromisoformat(in_date) + timedelta(days=1)).isoformat()
-    return min(shifted, out_date)
+    start = date.fromisoformat(in_date)
+    if (date.fromisoformat(out_date) - start).days > 2:
+        return in_date
+    return min((start + timedelta(days=1)).isoformat(), out_date)
 
 
 def order_payload(order: NotionOrder, model: NotionModel | None) -> tuple[dict[str, Any] | None, str | None]:

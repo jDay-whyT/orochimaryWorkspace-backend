@@ -297,6 +297,8 @@ def test_crm_in_date_shifts_customs_one_day_never_past_out():
     assert f("custom", "2026-10-05", "2026-10-06") == "2026-10-06"   # next day -> CRM sees same day ($2)
     assert f("custom", "2026-10-05", "2026-10-07") == "2026-10-06"   # 2 days -> CRM sees next day ($1)
     assert f("custom", "2026-10-31", "2026-11-02") == "2026-11-01"   # month boundary
+    assert f("custom", "2026-10-05", "2026-10-08") == "2026-10-05"   # 3 days = $0 either way: real `in`
+    assert f("custom", "2026-11-30", "2026-12-10") == "2026-11-30"   # long one stays in its month
     assert f("short", "2026-10-05", "2026-10-06") == "2026-10-05"    # only customs
     assert f("custom", "2026-10-05", None) == "2026-10-05"           # open order: nothing to shift
     assert f("custom", "2026-09-20", "2026-09-30") == "2026-09-20"   # September (already paid) untouched
